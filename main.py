@@ -6,6 +6,31 @@
 #1. Initialized and reads the GEMINI_API_KEY from your environment
 from google import genai
 import psycopg2
+import os
+from dotenv import load_dotenv
+load_dotenv()
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+
+def connect_db():
+    return psycopg2.connect(
+        dbname=os.getenv("DB_NAME", "vgsales"),
+        user=os.getenv("DB_USER", "postgres"),
+        password=os.getenv("DB_PASSWORD", ""),
+        host=os.getenv("DB_HOST", "localhost"),
+        port=os.getenv("DB_PORT", "5432"),
+    )
+
+INSTRUCTIONS = (
+    "You are a video game sales assistant for a PostgreSQL database. "
+    "Only answer questions about video game sales, games, platforms, genres, publishers, or regions. "
+    "If the question is off-topic, reply exactly: 'Sorry, that question is out of the scope. I can only answer questions about video game sales.' "
+    "Always use the tools to get data and never make up numbers. "
+    "Call get_database_schema first if you need table or column names. "
+    "Regions are North America, Europe, Japan, and Other. Global sales equals the sum of all four regions. "
+    "Sales are in millions of units. Format lists as numbered lists, one item per line.\n\n"
+    "Question: "
+)
 
 get_database_schema = {
     "type": "function",
@@ -72,7 +97,7 @@ def return_database_schema():
 
    # Connect to the PostgreSQL database 
     try:
-        conn = psycopg2.connect("dbname='vgsales' user='postgres' host='/tmp' port=5432")
+        conn = connect_db()
         conn.set_session(readonly=True)
 
          #Create a cursor to do database operations
@@ -113,7 +138,7 @@ def run_sql(query):
 
     #Attempt to connect to the database
     try:
-        conn = psycopg2.connect("dbname='vgsales' user='postgres' host='/tmp' port=5432")
+        conn = connect_db()
         conn.set_session(readonly=True)
 
         #Create a cursor to execute the SQL query   
@@ -162,7 +187,7 @@ def verify_return(question, result):
 #Implemented on 7/27
 #3. Execute the function call step to get the database schema
 def ask_aQuestion(question):
-    user_input = question
+    user_input = INSTRUCTIONS + question
     previous_id = None
     response = []
 
@@ -236,10 +261,18 @@ def ask_aQuestion(question):
         previous_id = interaction.id
     return "\n".join(response)
 
+app = Flask(__name__)
+CORS(app)
+@app.post("/api/ask")
+def api_ask():
+    question = (request.get_json() or {}).get("question", "").strip()
+    if not question:
+            return jsonify({"error": "Please enter a question."}), 400
+    try:
+        return jsonify({"answer": ask_aQuestion(question)})
+    except Exception as e:
+        return jsonify({"error": f"Agent error: {e}"}), 500
+
 # Entry point for the script
 if __name__ == "__main__":
-    print(ask_aQuestion("How many games are in the dataset"))
-
-#print(interaction.output_text)
-
-   
+    app.run(port=5000)
