@@ -23,20 +23,39 @@ Our data doesn't include ratings, reviews, or prices, so questions about those o
 
 You'll need PostgreSQL, Python 3, Node.js, and a free Gemini API key from https://aistudio.google.com.
 
-**1. Load the database**
+You'll use two terminals: one for the backend and one for the frontend.
+
+**1. Get the code**
+
+Open a terminal in the folder where you want the project, then run:
+
+```
+git clone https://github.com/707kitcat/412project-vgsales.git
+cd 412project-vgsales
+```
+
+Run all of the following commands from inside this `412project-vgsales` folder.
+
+**2. Load the database**
+
+If you already have a database named `vgsales`, remove it first with `dropdb -U postgres vgsales`.
 
 ```
 createdb -U postgres vgsales
 psql -U postgres -d vgsales -f dump.sql
 ```
 
-**2. Start the backend**
+Each command asks for your PostgreSQL password. When it's done, you should see lines like `COPY 11493` and `COPY 66372`, which means all the data loaded.
+
+**3. Start the backend (terminal 1)**
+
+Install the Python packages:
 
 ```
 pip install flask flask-cors psycopg2-binary google-genai python-dotenv
 ```
 
-Create a .env file in the main folder with your own key and password:
+Create a file named `.env` in the `412project-vgsales` folder (on Windows, `notepad .env` works) containing:
 
 ```
 GEMINI_API_KEY=your-gemini-key
@@ -49,7 +68,11 @@ Then start the server:
 python main.py
 ```
 
-**3. Start the website** (in a second terminal)
+You should see `Running on http://127.0.0.1:5000`. Leave this terminal open.
+
+**4. Start the website (terminal 2)**
+
+Open a second terminal, go to the `412project-vgsales` folder, and run:
 
 ```
 cd frontend
@@ -57,4 +80,8 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 in a fresh browser and start asking questions.
+You should see `Local: http://localhost:5173/`.
+
+**5. Try it out**
+
+Open http://localhost:5173 in a fresh browser, and start asking questions or click one of the example questions to get started.
