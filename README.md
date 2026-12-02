@@ -6,7 +6,18 @@ Leonard Chavez, Kimberly Tarango Felix, and Daniel Berg
 
 If you ever wanted to know which video game has sold the most copies, or whether North America buys more games than Japan, our app can tell you. Just type your question in plain English, and a Gemini AI agent finds the answer by querying our PostgreSQL database of real sales data.
 
-![App screenshot](image.png)
+![App screenshot](frontend/public/readme_app.png)
+
+## What you can ask
+
+You can ask about video game sales by title, platform, genre, publisher, region, or release year. For example:
+
+- **Rankings:** "What are the top 10 best-selling video games worldwide?"
+- **Filters:** "Which platform sold the most games in 2004?"
+- **Comparisons:** "Compare video game sales in Japan and Europe."
+- **Game details:** "Who published Tetris?"
+
+Our data doesn't include ratings, reviews, or prices, so questions about those or anything unrelated to video game sales get an out-of-scope message.
 
 ## Getting it running
 
