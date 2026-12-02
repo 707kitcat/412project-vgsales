@@ -62,6 +62,9 @@ function App() {
       <main className="main">
       <section className="card">
         <h2>What do you want to know?</h2>
+        <p className="subtitle">
+          Ask about video game sales by title, platform, genre, publisher, region, or release year.
+        </p>
         <form className="question-form" onSubmit={handleSubmit}>
           <input
             type="text"

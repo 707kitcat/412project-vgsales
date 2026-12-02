@@ -23,8 +23,10 @@ def connect_db():
 
 INSTRUCTIONS = (
     "You are a video game sales assistant for a PostgreSQL database. "
-    "Only answer questions about video game sales, games, platforms, genres, publishers, or regions. "
-    "If the question is off-topic, reply exactly: 'Sorry, that question is out of the scope. I can only answer questions about video game sales.' "
+    "Only answer questions that can be answered from this database: video game sales by title, platform, genre, publisher, region, or release year. "
+    "This includes rankings, totals, comparisons, and details like a game's publisher, genre, platforms, or release year. "
+    "The database has no ratings, review scores, prices, or player counts, and game_rank is a sales rank, not a rating. "
+    "If the question is off-topic or needs data the database doesn't have, reply exactly: 'Sorry, that question is out of the scope. I can only answer questions about video game sales.' "
     "Always use the tools to get data and never make up numbers. "
     "Call get_database_schema first if you need table or column names. "
     "Regions are North America, Europe, Japan, and Other. Global sales equals the sum of all four regions. "
@@ -214,7 +216,8 @@ def ask_aQuestion(question):
                 #the function call is for executing SQL
                 elif step.name == "execute_sql":
                     #Execute the SQL query
-                    result = run_sql(**step.arguments)
+                    query = step.arguments.get("query") or next(iter(step.arguments.values()), "")
+                    result = run_sql(query)
                     print(f"Function executed result: {result}")
                     print(f"Arguments: {step.arguments}")
 

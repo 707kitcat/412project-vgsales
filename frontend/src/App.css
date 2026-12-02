@@ -37,6 +37,11 @@ body {
   margin: 0 0 12px;
 }
 
+.subtitle {
+  color: #5f6b5f;
+  margin: 0 0 16px;
+}
+
 button,
 input {
   font-family: inherit;
